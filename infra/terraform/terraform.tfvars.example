@@ -1,0 +1,5 @@
+# Copiez vers terraform.tfvars (ignore par Git) puis remplacez les valeurs.
+github_owner         = "votre-compte"
+github_owner_id      = 0
+github_repository    = "visioparc"
+github_repository_id = 0

@@ -1,0 +1,9 @@
+# Configuration d'entrainement. Tout changement fusionne sur main declenche un reentrainement.
+name: C1
+architecture: SmallCNN
+params:
+  channels: [8, 16, 32]
+  epochs: 6
+  batch_size: 64
+  learning_rate: 0.006
+  seed: 0

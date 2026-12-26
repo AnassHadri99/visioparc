@@ -1,0 +1,35 @@
+name: Tunnel vers k3s
+description: Ouvre un tunnel prive AWS SSM vers le cluster, sans port public.
+inputs:
+  role: {description: Role AWS, required: true}
+  region: {description: Region AWS, required: true}
+  instance: {description: Identifiant de la VM, required: true}
+runs:
+  using: composite
+  steps:
+    - uses: aws-actions/configure-aws-credentials@v6
+      with:
+        role-to-assume: ${{ inputs.role }}
+        aws-region: ${{ inputs.region }}
+    - shell: bash
+      env:
+        INSTANCE: ${{ inputs.instance }}
+      run: |
+        set -euo pipefail
+        if ! command -v session-manager-plugin >/dev/null; then
+          curl -fsSLo /tmp/smp.deb https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb
+          sudo dpkg -i /tmp/smp.deb
+        fi
+        mkdir -p "$HOME/.kube"
+        (umask 077; aws ssm get-parameter --name /visioparc/kubeconfig --with-decryption \
+          --query Parameter.Value --output text > "$HOME/.kube/config")
+        nohup aws ssm start-session --target "$INSTANCE" \
+          --document-name AWS-StartPortForwardingSession \
+          --parameters '{"portNumber":["6443"],"localPortNumber":["6443"]}' > /tmp/tunnel.log 2>&1 &
+        for _ in $(seq 30); do
+          if kubectl get nodes; then exit 0; fi
+          sleep 2
+        done
+        cat /tmp/tunnel.log
+        echo "::error::Cluster injoignable. La VM est-elle demarree ?"
+        exit 1
