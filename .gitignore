@@ -17,3 +17,4 @@ mlartifacts/
 *.tfstate.*
 *.tfplan
 terraform.tfvars
+terraform.tfvars.json
