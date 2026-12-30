@@ -40,7 +40,7 @@ jobs:
         run: |
           image="$(kubectl -n visioparc get deployment visioparc -o jsonpath='{.spec.template.spec.containers[0].image}')"
           tag="${image%@*}"
-          python scripts/smoke_test.py "$APP_URL" --release "${tag##*:}"
+          python scripts/smoke_test.py --release "${tag##*:}"
           version="$(curl -fsS "$APP_URL/model-card" | jq -r .model_version)"
           nohup kubectl -n mlops port-forward service/mlflow 5000 > /tmp/mlflow.log 2>&1 &
           curl -fsS --retry 20 --retry-delay 2 --retry-all-errors "$MLFLOW_TRACKING_URI/health"

@@ -18,6 +18,11 @@ from ml.evaluate import evaluate
 from ml.model import WithSoftmax, build_model
 from ml.vjepa import train_vjepa_head
 
+DATASET = Path("data/dataset")
+POINTER = Path("data/dataset.dvc")
+CONFIG = Path("configs/train.yaml")
+OUTPUT = Path("artifacts/candidate")
+
 
 def fit(images: np.ndarray, labels: np.ndarray, config: dict) -> torch.nn.Module:
     params = config["params"]
@@ -109,13 +114,9 @@ def run(dataset: Path, pointer: Path, config_path: Path, output: Path, commit: s
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, default=Path("data/dataset"))
-    parser.add_argument("--pointer", type=Path, default=Path("data/dataset.dvc"))
-    parser.add_argument("--config", type=Path, default=Path("configs/train.yaml"))
-    parser.add_argument("--output", type=Path, default=Path("artifacts/candidate"))
     parser.add_argument("--commit", default="local")
     args = parser.parse_args()
-    print(json.dumps(run(args.dataset, args.pointer, args.config, args.output, args.commit), indent=2))
+    print(json.dumps(run(DATASET, POINTER, CONFIG, OUTPUT, args.commit), indent=2))
 
 
 if __name__ == "__main__":

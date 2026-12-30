@@ -138,7 +138,7 @@ jobs:
           VERSION: ${{ steps.model.outputs.version }}
         run: |
           docker run -d --name essai --read-only --tmpfs /tmp -p 8000:8000 "$IMAGE"
-          python scripts/smoke_test.py http://127.0.0.1:8000 --version "$VERSION" || { docker logs essai; exit 1; }
+          APP_URL=http://127.0.0.1:8000 python scripts/smoke_test.py --version "$VERSION" || { docker logs essai; exit 1; }
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -168,7 +168,7 @@ jobs:
         env:
           VERSION: ${{ steps.model.outputs.version }}
           RELEASE: ${{ steps.names.outputs.tag }}
-        run: python scripts/smoke_test.py "$APP_URL" --version "$VERSION" --release "$RELEASE"
+        run: python scripts/smoke_test.py --version "$VERSION" --release "$RELEASE"
       - name: Retour automatique a la version precedente
         if: failure() && (steps.deploy.outcome == 'failure' || steps.deploy.outcome == 'success')
         run: |

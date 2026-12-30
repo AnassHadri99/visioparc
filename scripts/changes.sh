@@ -14,4 +14,4 @@ fi
 matches() { grep -qE "$1" <<<"$files" && echo true || echo false; }
 
 echo "train=$(matches '^(data/dataset\.dvc|configs/train\.yaml|ml/(model|train|vjepa)\.py)$')"
-echo "app=$(matches '^(app/|k8s/|Dockerfile$|requirements\.txt$)')"
+echo "app=$(matches '^(app/|k8s/|Dockerfile$|requirements\.(txt|lock)$)')"

@@ -4,7 +4,10 @@ const wanted = new URLSearchParams(location.search).get("parking") || "allee-cen
 
 async function refresh() {
   try {
-    const answer = await fetch(`/parkings/${encodeURIComponent(wanted)}/status`);
+    // L'adresse appelee vient de la liste du serveur, jamais du texte de l'URL.
+    const parking = (await (await fetch("/parkings")).json()).find((item) => item.id === wanted);
+    if (!parking) { $("message").textContent = "Ce parking n'existe pas."; return; }
+    const answer = await fetch(`/parkings/${parking.id}/status`);
     if (!answer.ok) { $("message").textContent = "Aucune photo reçue pour ce parking pour le moment."; return; }
     const status = await answer.json();
     $("nom").textContent = status.name;
@@ -17,5 +20,5 @@ async function refresh() {
     $("contenu").hidden = false; $("message").hidden = true;
   } catch { /* on garde le dernier etat affiche */ }
 }
-refresh();
+refresh().catch(() => { $("message").textContent = "Le serveur ne répond pas."; });
 setInterval(refresh, 10000);

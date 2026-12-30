@@ -1,9 +1,13 @@
-"""Verifie un service deploye : sante, prediction, refus, puis fiche du modele."""
+"""Verifie un service deploye : sante, prediction, refus, puis fiche du modele.
+
+L'adresse vient de la variable d'environnement APP_URL (par defaut, le service local).
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -58,12 +62,13 @@ def check(condition: bool, label: str, detail: object = "") -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("url")
     parser.add_argument("--version", default="", help="version de modele attendue")
     parser.add_argument("--release", default="", help="version d'image attendue")
     parser.add_argument("--wait", type=int, default=120)
     args = parser.parse_args()
-    url = args.url.rstrip("/")
+    url = os.environ.get("APP_URL", "http://127.0.0.1:8000").rstrip("/")
+    if not url.startswith(("http://", "https://")):
+        raise SystemExit("APP_URL doit commencer par http:// ou https://")
 
     health = wait_ready(url, args.release, args.wait)
     print("OK     sante", health)

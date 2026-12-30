@@ -97,7 +97,7 @@ Ouvrez http://127.0.0.1:8000. Le modèle fourni pour les tests se nomme `v0-test
 | Construire | `docker build -t visioparc .` (après avoir placé un modèle dans `model/`) |
 | Déployer | Fusionner une pull request sur `main` |
 | Revenir en arrière | GitHub, *Actions*, *Retour arriere*, *Run workflow* |
-| Vérifier un service | `python scripts/smoke_test.py http://ADRESSE` |
+| Vérifier un service | `python scripts/smoke_test.py` (adresse dans la variable `APP_URL`) |
 | Supprimer les ressources | `terraform -chdir=infra/terraform destroy` |
 
 La mise en place complète est dans [docs/GUIDE.md](docs/GUIDE.md).
@@ -122,7 +122,7 @@ curl.exe -F "photo=@app/demo/allee-centrale-2015-12-03-0948.jpg" -F "parking_id=
 | Changement fusionné sur `main` | Effet |
 |---|---|
 | `data/dataset.dvc`, `configs/train.yaml`, `ml/model.py`, `ml/train.py`, `ml/vjepa.py` | Entraînement, règle de promotion, déploiement si accepté |
-| `app/`, `k8s/`, `Dockerfile`, `requirements.txt` | Nouvelle image avec le modèle en service |
+| `app/`, `k8s/`, `Dockerfile`, `requirements.txt`, `requirements.lock` | Nouvelle image avec le modèle en service |
 | Autre fichier, par exemple ce README | Rien |
 
 Règle fixée à l'avance, mesurée sur la validation : F1 ≥ 0,90, aucune caméra sous 0,80 d'exactitude, et F1 au moins égal au modèle en service.

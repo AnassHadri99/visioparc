@@ -8,6 +8,7 @@ let before = null, shown = 0, animation = 0;
 
 const node = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
+const OFFLINE = "Le serveur ne répond pas. Réessayez dans un instant.";
 function fail(message) { $("erreur").textContent = message; $("erreur").hidden = !message; }
 
 // Les cadres sont reutilises d'une photo a l'autre : un changement d'etat devient visible.
@@ -104,7 +105,7 @@ async function analyse() {
     show(body, frame);
     if (frame >= 0) { counts[frame] = body.free; drawCurve(body.total); }
   } catch {
-    if (mine === ticket) fail("Le serveur ne répond pas. Réessayez dans un instant.");
+    if (mine === ticket) fail(OFFLINE);
   } finally {
     if (mine === ticket) {
       $("scene").classList.remove("analyse");
@@ -159,7 +160,7 @@ function drawCurve(total) {
     make("polyline", { class: "ligne", points: line }),
     make("circle", { cx: x(position), cy: y(counts[position] ?? 0), r: 5 }),
   );
-  const [busy, least] = known.reduce((best, item) => (item[1] < best[1] ? item : best));
+  const [busy, least] = known.reduce((best, item) => (item[1] < best[1] ? item : best), known[0]);
   $("pointe").textContent = `Moment le plus chargé jusqu'ici : ${frames[busy].time}, ${least} libre${least > 1 ? "s" : ""}`;
   $("bloc-courbe").hidden = $("bloc-fil").hidden = false;
 }
@@ -174,15 +175,20 @@ async function openFrame(index) {
   if (wanted !== current || index !== position || !fromCamera) return;
   display(file); await analyse();
   if (wanted === current && playing && fromCamera) {
-    timer = setTimeout(() => openFrame((position + 1) % frames.length), Number($("vitesse").value));
+    timer = setTimeout(() => playFrame((position + 1) % frames.length), Number($("vitesse").value));
   }
+}
+
+// Si le reseau coupe, la lecture s'arrete et la page le dit.
+function playFrame(index) {
+  openFrame(index).catch(() => { setPlaying(false); fail(OFFLINE); });
 }
 
 function setPlaying(value) {
   playing = value; clearTimeout(timer);
   $("lecture").textContent = value ? "Pause" : "Reprendre";
   $("scene").classList.toggle("lecture", value);
-  if (value) openFrame(position);
+  if (value) playFrame(position);
 }
 
 function stopCamera() {
@@ -216,7 +222,7 @@ function select(id) {
   $("exemples").replaceChildren(...parking.samples.map((sample) => {
     const button = node("button", { type: "button", className: "vignette" });
     button.append(node("img", { src: `/demo/${sample.file}`, alt: "" }), node("span", { textContent: sample.title }));
-    button.onclick = () => { stopCamera(); $("bloc-courbe").hidden = $("bloc-fil").hidden = true; openSample(sample, button); };
+    button.onclick = () => { stopCamera(); $("bloc-courbe").hidden = $("bloc-fil").hidden = true; openSample(sample, button).catch(() => fail(OFFLINE)); };
     return button;
   }));
   frames = parking.day;
@@ -240,7 +246,7 @@ async function findPlaces(files) {
     $("envoyer").hidden = false;
     $("aide").textContent = `${body.total} places trouvées. Cliquez sur un cadre en trop pour le retirer.`;
   } catch {
-    if (mine === ticket) fail("Le serveur ne répond pas. Réessayez dans un instant.");
+    if (mine === ticket) fail(OFFLINE);
   } finally { $("trouver").disabled = $("essayer").disabled = false; }
 }
 
@@ -287,19 +293,21 @@ $("fichier").onchange = async () => {
 };
 $("analyser").onclick = analyse;
 $("trouver").onclick = () => $("fichiers").click();
-$("fichiers").onchange = () => {
+$("fichiers").onchange = async () => {
   const files = [...$("fichiers").files];
   $("fichiers").value = "";
-  if (files.length) findPlaces(files);
+  if (files.length) await findPlaces(files);
 };
 $("essayer").onclick = async () => {
-  const day = parkings.find((p) => p.id === "grande-esplanade").day.filter((_, i) => i % 2 === 0);
-  const files = await Promise.all(day.map(async ({ file }) =>
-    new File([await (await fetch(`/demo/${file}`)).blob()], file.split("/").pop(), { type: "image/jpeg" })));
-  if (current === MINE) findPlaces(files);
+  try {
+    const day = parkings.find((p) => p.id === "grande-esplanade").day.filter((_, i) => i % 2 === 0);
+    const files = await Promise.all(day.map(async ({ file }) =>
+      new File([await (await fetch(`/demo/${file}`)).blob()], file.split("/").pop(), { type: "image/jpeg" })));
+    if (current === MINE) await findPlaces(files);
+  } catch { fail(OFFLINE); }
 };
 $("lecture").onclick = () => setPlaying(!playing);
-$("heure").oninput = () => { setPlaying(false); openFrame(Number($("heure").value)); };
+$("heure").oninput = () => { setPlaying(false); playFrame(Number($("heure").value)); };
 
 async function start() {
   enableDrawing();

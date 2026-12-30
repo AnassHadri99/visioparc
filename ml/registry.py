@@ -18,6 +18,11 @@ from ml.promotion import decide
 
 NAME = "visioparc"
 PRODUCTION = "production"
+CANDIDATE = Path("artifacts/candidate")
+DATASET = Path("data/dataset")
+RULE = Path("configs/promotion.yaml")
+WORKDIR = Path("artifacts")
+SERVED = Path("model")
 
 
 def download(client: MlflowClient, version: str | None, output: Path) -> str | None:
@@ -122,23 +127,18 @@ def publish_outputs(result: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    push = commands.add_parser("submit")
-    push.add_argument("--candidate", type=Path, default=Path("artifacts/candidate"))
-    push.add_argument("--dataset", type=Path, default=Path("data/dataset"))
-    push.add_argument("--rule", type=Path, default=Path("configs/promotion.yaml"))
-    push.add_argument("--workdir", type=Path, default=Path("artifacts"))
+    commands.add_parser("submit")
     pull = commands.add_parser("download")
     pull.add_argument("--version", default="", help="ex. v2 ; vide = version en service")
-    pull.add_argument("--output", type=Path, default=Path("model"))
     alias = commands.add_parser("set-production")
     alias.add_argument("version")
     args = parser.parse_args()
     if args.command == "submit":
-        result = submit(args.candidate, args.dataset, args.rule, args.workdir)
+        result = submit(CANDIDATE, DATASET, RULE, WORKDIR)
         publish_outputs(result)
         print(json.dumps(result, indent=2))
     elif args.command == "download":
-        version = download(MlflowClient(), args.version or None, args.output)
+        version = download(MlflowClient(), args.version or None, SERVED)
         if version is None:
             raise SystemExit("Aucun modele en service dans MLflow. Lancez d'abord un entrainement.")
         print(version)
