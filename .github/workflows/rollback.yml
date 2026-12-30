@@ -1,0 +1,48 @@
+name: Retour arriere
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Numero de revision Kubernetes (vide = precedente)
+        default: ""
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: production
+
+jobs:
+  rollback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+      MLFLOW_TRACKING_URI: http://127.0.0.1:5000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13"}
+      - run: grep -vE '^(torch|onnx|onnxscript|dvc)[=\[]' requirements-ml.txt | pip install -r /dev/stdin
+      - uses: ./.github/actions/k3s-tunnel
+        with:
+          role: ${{ vars.AWS_ROLE_ARN }}
+          region: ${{ vars.AWS_REGION }}
+          instance: ${{ vars.INSTANCE_ID }}
+      - name: Revenir en arriere
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          kubectl -n visioparc rollout history deployment/visioparc
+          [[ "${REVISION:-0}" =~ ^[0-9]+$ ]] || { echo "::error::Revision invalide"; exit 1; }
+          kubectl -n visioparc rollout undo deployment/visioparc --to-revision="${REVISION:-0}"
+          kubectl -n visioparc rollout status deployment/visioparc --timeout=4m
+      - name: Verifier la prediction et aligner MLflow
+        run: |
+          image="$(kubectl -n visioparc get deployment visioparc -o jsonpath='{.spec.template.spec.containers[0].image}')"
+          tag="${image%@*}"
+          python scripts/smoke_test.py --release "${tag##*:}"
+          version="$(curl -fsS "$APP_URL/model-card" | jq -r .model_version)"
+          nohup kubectl -n mlops port-forward service/mlflow 5000 > /tmp/mlflow.log 2>&1 &
+          curl -fsS --retry 20 --retry-delay 2 --retry-all-errors "$MLFLOW_TRACKING_URI/health"
+          python -m ml.registry set-production "$version"
+          echo "### Version en ligne : $version (image \`${tag##*:}\`)" >> "$GITHUB_STEP_SUMMARY"

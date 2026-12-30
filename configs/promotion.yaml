@@ -1,0 +1,4 @@
+# Regle de promotion, fixee AVANT les essais. Mesuree sur le jeu de validation.
+min_f1_macro: 0.90          # qualite minimale absolue
+min_worst_camera_accuracy: 0.80  # aucune camera ne doit etre sacrifiee
+min_gain: 0.0               # F1 candidat >= F1 du modele en service + min_gain

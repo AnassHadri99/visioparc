@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisioParc · Places libres en direct</title>
+<meta name="description" content="VisioParc compte les places libres d'un parking à partir de sa caméra.">
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <img src="/static/logo.svg" alt="">
+  <div><div class="marque"><span>Visio</span><b>Parc</b></div><p>Votre caméra compte les places libres</p></div>
+  <div class="fin"><span>Modèle en service<b id="version">…</b></span><a id="lien-conducteur" href="/conducteur">Vue conducteur</a></div>
+</header>
+<main>
+  <div class="choix" id="parkings" role="group" aria-label="Choix du parking"></div>
+  <p class="erreur" id="erreur" role="alert" hidden></p>
+  <section>
+    <div class="scene" id="scene">
+      <img id="photo" alt="Photo du parking" hidden>
+      <svg id="calque" viewBox="0 0 1000 750" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="vide" id="vide">Donnez quelques photos de votre caméra : les places seront trouvées toutes seules.</div>
+    </div>
+    <div class="direct" id="direct" hidden>
+      <button class="btn fort" id="lecture" type="button">Pause</button>
+      <div class="heure" id="bandeau"><i></i><span id="horloge">--:--</span></div>
+      <input type="range" id="heure" min="0" max="0" value="0" aria-label="Heure de la photo">
+      <select id="vitesse" aria-label="Vitesse"><option value="2500">Vitesse x1</option><option value="1100">Vitesse x2</option><option value="250">Vitesse max</option></select>
+    </div>
+    <div class="vignettes" id="exemples"></div>
+    <div class="outils">
+      <input type="file" id="fichier" accept="image/jpeg,image/png" aria-label="Photo du parking" hidden>
+      <input type="file" id="fichiers" accept="image/jpeg,image/png" aria-label="Photos de la caméra" multiple hidden>
+      <button class="btn fort" id="trouver" type="button" hidden>Trouver les places avec les photos de la caméra</button>
+      <button class="btn" id="essayer" type="button" hidden>Essayer sans photos</button>
+      <button class="btn" id="envoyer" type="button">Envoyer une photo</button>
+      <button class="btn" id="analyser" type="button" hidden>Compter les places libres</button>
+      <span class="petit" id="aide" aria-live="polite"></span>
+    </div>
+  </section>
+  <aside>
+    <div class="carte" id="resultat" hidden>
+      <div class="tete">
+        <div><div class="compte" id="libres">0</div><div id="phrase" aria-live="polite"></div><div class="petit" id="occupees"></div></div>
+        <svg class="anneau" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="part" id="anneau" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><text x="50" y="54" id="taux">0 %</text><text class="mini" x="50" y="68">occupé</text></svg>
+      </div>
+    </div>
+    <p id="attente" class="carte petit" style="margin:0">Le résultat s'affichera ici.</p>
+    <div class="carte" id="bloc-courbe" hidden><h2>Places libres dans la journée</h2>
+      <svg id="courbe" viewBox="0 0 300 100" role="img" aria-label="Places libres au fil de la journée"></svg><div class="petit" id="pointe"></div></div>
+    <div class="carte" id="bloc-fil" hidden><h2>Mouvements</h2><ul class="fil" id="fil"></ul></div>
+    <div class="carte" id="bloc-doute" hidden><h2>À vérifier</h2><ul class="liste doute" id="doutes"></ul>
+      <p class="petit" style="margin:8px 0 0">Le modèle est sûr à moins de 75 % pour ces places.</p></div>
+    <details class="carte" id="bloc-liste" hidden><summary>Liste des places libres</summary><ul class="liste" id="liste"></ul></details>
+    <details class="carte" open><summary>Fiche du modèle</summary><dl id="fiche"></dl></details>
+  </aside>
+</main>
+<footer>Démonstration : rediffusion du 17/12/2015, photos CNRPark-EXT (Amato et al., 2017, licence ODbL 1.0). Modèles V-JEPA 2.1 (Meta, licence MIT) et YOLOX (licence Apache 2.0). Projet étudiant d'Anass Hadri, ENIAD Berkane. <a href="/docs">Documentation de l'API</a></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

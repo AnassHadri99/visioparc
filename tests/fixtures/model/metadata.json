@@ -1,0 +1,36 @@
+{
+  "model_version": "v0-test",
+  "architecture": "SmallCNN",
+  "config": "C1",
+  "params": {
+    "channels": [
+      8,
+      16,
+      32
+    ],
+    "epochs": 6,
+    "batch_size": 64,
+    "learning_rate": 0.006,
+    "seed": 0
+  },
+  "dataset_version": "D1",
+  "dvc_hash": "f394e9bf2648807ef7d747f7b0be3f93.dir",
+  "git_commit": "test",
+  "mlflow_run_id": "test",
+  "classes": [
+    "libre",
+    "occupee"
+  ],
+  "metrics": {
+    "f1_macro": 0.9475,
+    "accuracy": 0.9475,
+    "worst_camera_accuracy": 0.8705
+  },
+  "validation_metrics": {
+    "f1_macro": 0.9526,
+    "accuracy": 0.9526,
+    "worst_camera_accuracy": 0.9033
+  },
+  "training_seconds": 20.5,
+  "training_images": 4340
+}

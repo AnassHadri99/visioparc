@@ -1,0 +1,8 @@
+# V-JEPA 2.1 regarde la photo entiere. A utiliser avec D3 (photos completes).
+name: C4
+architecture: VJepa21Head
+params:
+  backbone: vjepa2_1_vitb_dist_vitG_384
+  height: 576
+  width: 768
+  strength: 0.003

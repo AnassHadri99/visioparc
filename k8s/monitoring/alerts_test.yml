@@ -1,0 +1,26 @@
+# promtool test rules k8s/monitoring/alerts_test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - series: 'visioparc_rejected_inputs_total{reason="format_refuse"}'
+        values: "0x12 5x40" # 5 refus d'un coup a t=65 s, puis plus rien
+      - series: 'up{job="visioparc"}'
+        values: "1x60"
+    alert_rule_test:
+      - {eval_time: 60s, alertname: TropDEntreesRefusees, exp_alerts: []}
+      - eval_time: 75s
+        alertname: TropDEntreesRefusees
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "Au moins 5 entrees refusees en une minute"
+              description: "Verifier le format des photos envoyees, ou un usage abusif."
+      - {eval_time: 150s, alertname: TropDEntreesRefusees, exp_alerts: []}
+  - interval: 5s
+    input_series:
+      - series: 'visioparc_rejected_inputs_total{reason="format_refuse"}'
+        values: "0x12 4x40" # 4 refus : pas d'alerte
+    alert_rule_test:
+      - {eval_time: 75s, alertname: TropDEntreesRefusees, exp_alerts: []}
