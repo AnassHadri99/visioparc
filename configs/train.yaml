@@ -1,8 +1,8 @@
-# Configuration d'entrainement. Tout changement fusionne sur main declenche un reentrainement.
-name: C1
+# Scenario B : reseau plus profond. A copier dans configs/train.yaml.
+name: C2
 architecture: SmallCNN
 params:
-  channels: [8, 16, 32]
+  channels: [16, 32, 64, 128]
   epochs: 6
   batch_size: 64
   learning_rate: 0.006
