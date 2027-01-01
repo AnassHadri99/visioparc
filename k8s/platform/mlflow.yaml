@@ -42,6 +42,8 @@ spec:
               valueFrom:
                 secretKeyRef: {name: storage, key: bucket} # cree par la CI
             - {name: MLFLOW_DISABLE_TELEMETRY, value: "true"}
+            # Taches de fond non utilisees ici : sans elles, MLflow passe de 1,9 Go a 0,45 Go.
+            - {name: MLFLOW_SERVER_ENABLE_JOB_EXECUTION, value: "false"}
           ports:
             - {name: http, containerPort: 5000}
           startupProbe:
