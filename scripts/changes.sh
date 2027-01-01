@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Decide ce que la livraison doit faire selon les fichiers modifies.
-# Usage : scripts/changes.sh <commit_avant> <commit_apres>
+# Usage : scripts/changes.sh <commit_de_la_derniere_livraison_reussie> <commit_apres>
 set -euo pipefail
 before="$1"
 after="$2"

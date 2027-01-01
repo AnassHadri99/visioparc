@@ -16,6 +16,7 @@ jobs:
   changes:
     name: Que faut-il livrer ?
     runs-on: ubuntu-24.04
+    permissions: {contents: read, actions: read}
     outputs:
       train: ${{ steps.files.outputs.train }}
       app: ${{ steps.files.outputs.app }}
@@ -24,8 +25,13 @@ jobs:
         with: {fetch-depth: 0}
       - id: files
         env:
-          BEFORE: ${{ github.event.before }}
-        run: bash scripts/changes.sh "$BEFORE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+          GH_TOKEN: ${{ github.token }}
+        # On compare a la derniere livraison REUSSIE : ce qu'une livraison en echec
+        # n'a pas pu livrer est donc repris par la suivante.
+        run: |
+          before="$(gh run list --workflow deliver.yml --branch main --status success --limit 1 \
+            --json headSha --jq '.[0].headSha // ""')"
+          bash scripts/changes.sh "$before" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
 
   verify:
     name: Controles
