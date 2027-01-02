@@ -1,9 +1,9 @@
-# Scenario B : reseau plus profond. A copier dans configs/train.yaml.
-name: C2
+# Echec controle : reseau volontairement trop petit, la regle de promotion doit le refuser.
+name: C3
 architecture: SmallCNN
 params:
-  channels: [16, 32, 64, 128]
-  epochs: 6
+  channels: [4]
+  epochs: 1
   batch_size: 64
   learning_rate: 0.006
   seed: 0
