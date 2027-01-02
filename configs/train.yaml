@@ -1,9 +1,8 @@
-# Echec controle : reseau volontairement trop petit, la regle de promotion doit le refuser.
-name: C3
-architecture: SmallCNN
+# V-JEPA 2.1 regarde la photo entiere. A utiliser avec D3 (photos completes).
+name: C4
+architecture: VJepa21Head
 params:
-  channels: [4]
-  epochs: 1
-  batch_size: 64
-  learning_rate: 0.006
-  seed: 0
+  backbone: vjepa2_1_vitb_dist_vitG_384
+  height: 576
+  width: 768
+  strength: 0.003
