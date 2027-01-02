@@ -2,7 +2,9 @@
 
 # VisioParc
 
-**Votre caméra compte les places libres.** VisioParc utilise V-JEPA 2.1, un modèle de Meta qui lit toute la scène, dans une chaîne MLOps complète.
+**Votre caméra compte les places libres.** Une application de vision par ordinateur, livrée par une chaîne MLOps complète.
+
+Démonstration : http://13.50.82.65 (en ligne pendant l'évaluation du projet).
 
 ![Analyse d'un parking](docs/apercu.png)
 
@@ -14,20 +16,29 @@ La démonstration rejoue la vraie journée d'une caméra. Aucune caméra réelle
 
 ## Résultats mesurés
 
-Mesures faites en local sur des **jours absents de l'entraînement** (jeu CNRPark-EXT, 9 caméras).
+Mesures faites sur des **jours absents de l'entraînement** (jeu CNRPark-EXT, 9 caméras).
 
-| Version | Données | Configuration | F1 macro (test) | Pire caméra (exactitude) |
+**Modèles entraînés et mis en ligne par la chaîne de livraison** (valeurs lues dans `/model-card`) :
+
+| Version | Données | Configuration | F1 macro (test) | Pire caméra (exactitude) | Entraînement |
+|---|---|---|---|---|---|
+| v1 | D1 : 2 caméras, 4 340 places | C1 : 3 blocs | 0,9475 | 0,8705 | 19,4 s |
+| v2 | D2 : 9 caméras, 19 740 places | C1 : 3 blocs | 0,9705 | 0,9295 | 53,6 s |
+| **v3** | D2 | C2 : 4 blocs | **0,9854** | **0,9727** | 98,2 s |
+
+De v1 à v3, les places mal classées passent de 5,25 % à 1,46 %.
+
+**Essais faits en local** :
+
+| Modèle | Données | Configuration | F1 macro (test) | Pire caméra (exactitude) |
 |---|---|---|---|---|
-| v1 | D1 : 2 caméras, 4 340 images | C1 : 3 blocs | 0,948 | 0,871 |
-| v2 | D2 : 9 caméras, 19 740 images | C1 : 3 blocs | 0,973 | 0,930 |
-| v3 | D2 | C2 : 4 blocs | 0,985 | 0,973 |
-| **v4** | D3 : 9 caméras, 198 photos complètes (7 040 places) | C4 : **V-JEPA 2.1** et tête légère | **0,996** | **0,982** |
-| refusé | D2 | C3 : 1 bloc, 1 époque | 0,907 | 0,852 |
+| V-JEPA (prévu en v4) | D3 : 9 caméras, 198 photos complètes (7 040 places) | C4 : **V-JEPA 2.1** de Meta et tête légère | 0,996 | 0,982 |
+| À refuser | D2 | C3 : 1 bloc, 1 époque | 0,907 | 0,852 |
 
-- v1 à v3 sont mesurées sur 3 960 places (autant de libres que d'occupées), v4 sur les 5 120 places de 144 photos. Sur ces mêmes 144 photos, v3 obtient 0,988.
+- v1 à v3 sont mesurées sur 3 960 places (autant de libres que d'occupées), V-JEPA sur les 5 120 places de 144 photos. Sur ces mêmes 144 photos, v3 obtient 0,988.
 - Sur 896 photos complètes (31 825 places), v3 a raison pour **98,7 %** des places, contre 94,4 % pour v1.
 
-| Sur 2 cœurs, sans GPU | v3 | v4 (V-JEPA) |
+| En local, sur 2 cœurs, sans GPU | v3 | V-JEPA |
 |---|---|---|
 | Entraînement | 119 s | 510 s |
 | Fichier du modèle | 0,4 Mo | 96 Mo |
